@@ -12,6 +12,7 @@ permissions:
 jobs:
   build:
     runs-on: windows-2025
+    timeout-minutes: 10
     permissions:
       contents: write # create the release
     steps:
@@ -32,8 +33,8 @@ jobs:
           $eco = 'ec0ec0ec-0000-4000-8000-000000000001'
           $dir = "$env:LOCALAPPDATA\Programs\WattFlip"
           $before = powercfg /getactivescheme
-          Start-Process dist\WattFlip-Setup.exe '/VERYSILENT /SUPPRESSMSGBOXES' -Wait
-          Start-Process "$dir\WattFlip.exe"
+          # Not -Wait: that would also wait for WattFlip, which the installer starts.
+          (Start-Process dist\WattFlip-Setup.exe '/VERYSILENT /SUPPRESSMSGBOXES' -PassThru).WaitForExit()
           Start-Sleep 10
           Get-Content "$env:APPDATA\WattFlip\WattFlip.log"
           if ((powercfg /getactivescheme) -notmatch $eco) { throw 'Eco plan is not active' }
