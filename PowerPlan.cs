@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
@@ -57,7 +58,17 @@ namespace WattFlip
                 Log.Write("created the Eco plan");
             }
             PowerCfg($"/changename {Eco} \"Eco (WattFlip)\" \"Cool and quiet. Managed by WattFlip.\"");
-            foreach (var s in cfg.EcoSettings)
+            var settings = new Dictionary<string, int>();
+            int baseClock = Config.BaseClockMhz;
+            if (baseClock > 0)
+            {
+                // PROCFREQMAX1 is the same cap for the P-cores of Intel hybrid CPUs; it does nothing on other CPUs.
+                settings["PROCFREQMAX"] = settings["PROCFREQMAX1"] = Math.Max(100, baseClock + cfg.EcoClockOffsetMhz);
+                Log.Write($"Eco clock cap: {baseClock} MHz base {cfg.EcoClockOffsetMhz:+0;-0;+0} = {settings["PROCFREQMAX"]} MHz");
+            }
+            else Log.Write("base clock unknown, Eco has no clock cap");
+            foreach (var s in cfg.EcoSettings) settings[s.Key] = s.Value; // explicit settings win
+            foreach (var s in settings)
             {
                 try
                 {

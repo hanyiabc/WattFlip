@@ -24,13 +24,14 @@ The installer isn't code-signed, so Windows SmartScreen may warn you. Choose **M
 
 | Setting | Meaning |
 | --- | --- |
-| `eco_settings` | Processor settings for the Eco plan, by `powercfg` alias. `PROCFREQMAX` is the clock cap in MHz (`PROCFREQMAX1` for Intel P-cores) and `CPMINCORES` the minimum percentage of cores kept awake. |
+| `eco_clock_offset_mhz` | Eco clock cap, relative to your CPU's base clock. `0` = base clock, `300` = 300 MHz above it. |
+| `eco_settings` | Extra processor settings for the Eco plan, by `powercfg` alias. `CPMINCORES` is the minimum percentage of cores kept awake. A `PROCFREQMAX` here (as in v1.0.0) overrides the offset. |
 | `performance_apps` | Programs that trigger Performance |
 | `ignored_apps` | Programs that auto-detect should never add |
 | `game_folders` | Folders that auto-detect searches |
 | `performance_plan` | Power plan used for Performance: the one that was active at first start |
 
-The default cap is 10% above your CPU's base clock, and at least 3 GHz. Lower it for a cooler PC, raise it for a faster one.
+WattFlip reads the base clock from Windows each time it starts, so nothing needs changing after a CPU upgrade. By default Eco doesn't boost at all; raise the offset if it feels slow. Going below the base clock may have no effect.
 
 ## Good to know
 

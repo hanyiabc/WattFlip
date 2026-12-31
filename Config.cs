@@ -18,6 +18,7 @@ namespace WattFlip
         public static readonly string FilePath = Path.Combine(Folder, "config.json");
 
         [DataMember(Name = "hotkey", Order = 1)] public string Hotkey;
+        [DataMember(Name = "eco_clock_offset_mhz", Order = 2)] public int EcoClockOffsetMhz;
         [DataMember(Name = "eco_settings", Order = 2)] public Dictionary<string, int> EcoSettings;
         [DataMember(Name = "performance_apps", Order = 3)] public List<string> PerformanceApps;
         [DataMember(Name = "ignored_apps", Order = 4)] public List<string> IgnoredApps;
@@ -35,10 +36,9 @@ namespace WattFlip
         [OnDeserializing]
         void SetDefaults(StreamingContext _)
         {
-            int cap = DefaultCapMhz();
             Hotkey = "Ctrl+Alt+P";
-            // PROCFREQMAX1 is the same cap for the P-cores of Intel hybrid CPUs; it does nothing on other CPUs.
-            EcoSettings = new Dictionary<string, int> { ["PROCFREQMAX"] = cap, ["PROCFREQMAX1"] = cap, ["CPMINCORES"] = 10 };
+            EcoClockOffsetMhz = 0;
+            EcoSettings = new Dictionary<string, int> { ["CPMINCORES"] = 10 };
             PerformanceApps = new List<string>();
             IgnoredApps = new List<string> { "LeagueClientUx.exe" };
             GameFolders = DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Fixed)
@@ -50,12 +50,9 @@ namespace WattFlip
             PerformancePlan = PowerPlan.Balanced.ToString();
         }
 
-        /// <summary>10% above the CPU's base clock, but at least 3 GHz (low-power CPUs have very low base clocks).</summary>
-        static int DefaultCapMhz()
-        {
-            object mhz = Registry.GetValue(@"HKEY_LOCAL_MACHINE\HARDWARE\DESCRIPTION\System\CentralProcessor\0", "~MHz", 0);
-            return Math.Max(3000, (int)Math.Round((mhz is int m ? m : 0) * 1.1 / 100) * 100);
-        }
+        /// <summary>The CPU's base clock as reported by Windows, or 0 if unknown.</summary>
+        public static int BaseClockMhz =>
+            Registry.GetValue(@"HKEY_LOCAL_MACHINE\HARDWARE\DESCRIPTION\System\CentralProcessor\0", "~MHz", 0) is int mhz ? mhz : 0;
 
         static DataContractJsonSerializer Serializer() => new DataContractJsonSerializer(typeof(Config),
             new DataContractJsonSerializerSettings { UseSimpleDictionaryFormat = true });
