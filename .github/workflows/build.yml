@@ -1,0 +1,56 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2025
+    permissions:
+      contents: write # create the release
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build
+        shell: pwsh
+        run: |
+          $version = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME.TrimStart('v') } else { '0.0.0' }
+          dotnet build -c Release -p:Version=$version
+          if ($LASTEXITCODE) { exit 1 }
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Qp "/DAppVersion=$version" installer.iss
+          if ($LASTEXITCODE) { exit 1 }
+
+      - name: Test install, run and uninstall
+        shell: pwsh
+        run: |
+          $eco = 'ec0ec0ec-0000-4000-8000-000000000001'
+          $dir = "$env:LOCALAPPDATA\Programs\WattFlip"
+          $before = powercfg /getactivescheme
+          Start-Process dist\WattFlip-Setup.exe '/VERYSILENT /SUPPRESSMSGBOXES' -Wait
+          Start-Process "$dir\WattFlip.exe"
+          Start-Sleep 10
+          Get-Content "$env:APPDATA\WattFlip\WattFlip.log"
+          if ((powercfg /getactivescheme) -notmatch $eco) { throw 'Eco plan is not active' }
+          Start-Process "$dir\unins000.exe" '/VERYSILENT /SUPPRESSMSGBOXES' -Wait
+          Start-Sleep 5
+          if ((powercfg /list) -match $eco) { throw 'Eco plan was not removed' }
+          if ((powercfg /getactivescheme) -ne $before) { throw 'Original plan was not restored' }
+          if (Get-Process WattFlip -ErrorAction Ignore) { throw 'WattFlip is still running' }
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: WattFlip-Setup
+          path: dist/WattFlip-Setup.exe
+
+      - name: Release
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:GITHUB_REF_NAME dist/WattFlip-Setup.exe --title "WattFlip $env:GITHUB_REF_NAME" --generate-notes

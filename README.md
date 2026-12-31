@@ -1,0 +1,45 @@
+# WattFlip
+
+A small Windows tray app that keeps your CPU cool and quiet at idle, and gives games full speed automatically.
+
+Desktop CPUs often jump to their highest clock and voltage for every tiny background task. WattFlip adds an **Eco** power plan that caps the clock and lets unused cores sleep, then switches back to your normal plan when a game starts.
+
+**Example:** on a Ryzen 9 5900XT with PBO, idle package power went from about 109 W and 68 °C to 56 W and 51 °C with a 3.6 GHz cap. That is one PC with a tuned CPU; your result will differ.
+
+## Install
+
+Download **WattFlip-Setup.exe** from the [latest release](https://github.com/hanyiabc/WattFlip/releases/latest). It needs no admin rights. Windows 11 includes everything it needs; Windows 10 needs .NET Framework 4.8.
+
+The installer isn't code-signed, so Windows SmartScreen may warn you. Choose **More info → Run anyway** if you trust it, or build it yourself.
+
+## Use
+
+- **Left-click** the tray icon or press **Ctrl+Alt+P** to switch. Green leaf = Eco, red bolt = Performance.
+- **Right-click → Auto** uses Eco, switches to Performance when a game starts, and goes back about 30 seconds after it closes. This is the default. Switching by hand turns Auto off.
+- **Right-click → Auto-detect games** adds newly installed games to the list. It uses the games Windows Game Bar has recognised and any Unity or Unreal games in your game folders. Running Steam games are detected without being listed.
+
+## Settings
+
+**Right-click → Edit games and settings** opens `%APPDATA%\WattFlip\config.json`. Changes apply a few seconds after saving; a new hotkey needs a restart of WattFlip.
+
+| Setting | Meaning |
+| --- | --- |
+| `eco_settings` | Processor settings for the Eco plan, by `powercfg` alias. `PROCFREQMAX` is the clock cap in MHz (`PROCFREQMAX1` for Intel P-cores) and `CPMINCORES` the minimum percentage of cores kept awake. |
+| `performance_apps` | Programs that trigger Performance |
+| `ignored_apps` | Programs that auto-detect should never add |
+| `game_folders` | Folders that auto-detect searches |
+| `performance_plan` | Power plan used for Performance: the one that was active at first start |
+
+The default cap is 10% above your CPU's base clock, and at least 3 GHz. Lower it for a cooler PC, raise it for a faster one.
+
+## Good to know
+
+- WattFlip only switches Windows power plans. It doesn't touch the BIOS, voltages, overclocking or fan settings, and doesn't modify games.
+- Tested on one AMD desktop. Intel hybrid CPUs and laptops are untested, and some laptops restrict custom power plans.
+- Uninstalling restores your original plan and removes the Eco plan. Your settings stay in `%APPDATA%\WattFlip`.
+
+## Build
+
+Install the .NET SDK and run `dotnet build -c Release`. For the installer, run [Inno Setup 6](https://jrsoftware.org/isinfo.php) on `installer.iss` afterwards.
+
+[MIT license](LICENSE)
