@@ -1,8 +1,8 @@
 # WattFlip
 
-A small Windows tray app that keeps your CPU cool and quiet at idle, and gives games full speed automatically.
+A small Windows tray app that keeps your CPU cool and quiet at idle, and gives high-performance apps such as games full speed automatically.
 
-Desktop CPUs often jump to their highest clock and voltage for every tiny background task. WattFlip adds an **Eco** power plan that caps the clock and lets unused cores sleep, then switches back to your normal plan when a game starts.
+Desktop CPUs often jump to their highest clock and voltage for every tiny background task. WattFlip adds an **Eco** power plan that caps the clock and lets unused cores sleep, then switches back to your normal plan when a high-performance app starts.
 
 **Example:** on a Ryzen 9 5900XT with PBO, idle package power went from about 109 W and 68 °C to 56 W and 51 °C with a 3.6 GHz cap. That is one PC with a tuned CPU; your result will differ.
 
@@ -15,18 +15,18 @@ The installer isn't code-signed, so Windows SmartScreen may warn you. Choose **M
 ## Use
 
 - **Left-click** the tray icon or press **Ctrl+Alt+P** to switch. Green leaf = Eco, red bolt = Performance.
-- **Right-click → Auto** uses Eco, switches to Performance when a game starts, and goes back about 30 seconds after it closes. This is the default. Switching by hand turns Auto off.
-- **Right-click → Auto-detect games** adds newly installed games to the list. It uses the games Windows Game Bar has recognised and any Unity or Unreal games in your game folders. Running Steam games are detected without being listed.
+- **Right-click → Auto** uses Eco, switches to Performance when a high-performance app starts, and goes back about 30 seconds after it closes. This is the default. Switching by hand turns Auto off.
+- **Right-click → Auto-detect high-performance apps** adds newly installed games to the list; add other apps, such as video editors, in the settings. It uses the games Windows Game Bar has recognised and any Unity or Unreal games in your game folders. Running Steam games are detected without being listed.
 
 ## Settings
 
-**Right-click → Edit games and settings** opens `%APPDATA%\WattFlip\config.json`. Changes apply a few seconds after saving; a new hotkey needs a restart of WattFlip.
+**Right-click → Edit high-performance apps and settings** opens `%APPDATA%\WattFlip\config.json`. Changes apply a few seconds after saving; a new hotkey needs a restart of WattFlip.
 
 | Setting | Meaning |
 | --- | --- |
 | `eco_clock_offset_mhz` | Eco clock cap, relative to your CPU's base clock. `0` = base clock, `300` = 300 MHz above it. |
-| `eco_settings` | Extra processor settings for the Eco plan, by `powercfg` alias. `CPMINCORES` is the minimum percentage of cores kept awake. A `PROCFREQMAX` here (as in v1.0.0) overrides the offset. |
-| `performance_apps` | Programs that trigger Performance |
+| `eco_settings` | Extra processor settings for the Eco plan, by `powercfg` alias. `CPMINCORES` is the minimum percentage of cores kept awake; Windows chooses which cores to park. A `PROCFREQMAX` here (as in v1.0.0) overrides the offset. |
+| `performance_apps` | High-performance apps: programs that trigger Performance |
 | `ignored_apps` | Programs that auto-detect should never add |
 | `game_folders` | Folders that auto-detect searches |
 | `performance_plan` | Power plan used for Performance: the one that was active at first start |

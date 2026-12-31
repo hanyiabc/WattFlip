@@ -48,7 +48,7 @@ namespace WattFlip
 
             icons = new[] { Mode.Eco, Mode.Performance, Mode.Other }.ToDictionary(m => m, DrawIcon);
             status = new MenuItem { Enabled = false };
-            auto = new MenuItem("Auto (Performance for games)", (s, e) => Try(() => SetMode(Mode.Auto, "menu"))) { RadioCheck = true };
+            auto = new MenuItem("Auto (Performance for high-performance apps)", (s, e) => Try(() => SetMode(Mode.Auto, "menu"))) { RadioCheck = true };
             eco = new MenuItem("Eco", (s, e) => Try(() => SetMode(Mode.Eco, "menu"))) { RadioCheck = true };
             performance = new MenuItem("Performance", (s, e) => Try(() => SetMode(Mode.Performance, "menu"))) { RadioCheck = true };
             toggle = new MenuItem("Switch now\t" + cfg.Hotkey, (s, e) => Try(() => Toggle("menu"))) { DefaultItem = true };
@@ -56,8 +56,8 @@ namespace WattFlip
             icon.ContextMenu = new ContextMenu(new[]
             {
                 status, new MenuItem("-"), auto, eco, performance, new MenuItem("-"), toggle,
-                new MenuItem("Auto-detect games", (s, e) => DetectGames()),
-                new MenuItem("Edit games and settings", (s, e) => Try(() => Process.Start("notepad.exe", $"\"{Config.FilePath}\""))),
+                new MenuItem("Auto-detect high-performance apps", (s, e) => DetectGames()),
+                new MenuItem("Edit high-performance apps and settings", (s, e) => Try(() => Process.Start("notepad.exe", $"\"{Config.FilePath}\""))),
                 new MenuItem("Quit (back to Performance)", (s, e) => Quit())
             });
             icon.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) Try(() => Toggle("click")); };
@@ -131,7 +131,7 @@ namespace WattFlip
             {
                 trigger = null;
                 sinceGame = null;
-                Apply(Mode.Eco, "auto: no game running");
+                Apply(Mode.Eco, "auto: no high-performance app running");
             }
         }
 
@@ -190,10 +190,10 @@ namespace WattFlip
                     fresh.Save();
                     Step();
                 }
-                Log.Write("games added: " + string.Join(", ", added));
+                Log.Write("high-performance apps added: " + string.Join(", ", added));
                 string names = string.Join(", ", added.Take(5).Select(Path.GetFileNameWithoutExtension)) +
                     (added.Count > 5 ? $" and {added.Count - 5} more" : "");
-                Notify(added.Count == 0 ? "No new games found" : $"Added {added.Count} game{(added.Count == 1 ? "" : "s")}: {names}");
+                Notify(added.Count == 0 ? "No new high-performance apps found" : $"Added {added.Count} high-performance app{(added.Count == 1 ? "" : "s")}: {names}");
             }
             catch (Exception e) { Fail(e); }
         }
