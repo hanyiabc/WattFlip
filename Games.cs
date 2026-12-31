@@ -41,16 +41,16 @@ namespace WattFlip
             finally { CloseHandle(snap); }
         }
 
-        /// <summary>The running game that should trigger Performance, or null.</summary>
+        /// <summary>The running app that should trigger Performance, or null.</summary>
         public static string FindRunning(Config cfg)
         {
             var running = Running();
             string hit = cfg.PerformanceApps.FirstOrDefault(running.Contains);
             // The Steam registry value can be stale when Steam is closed.
-            if (hit == null && cfg.SteamGames && running.Contains("steam.exe") &&
+            if (hit == null && cfg.SteamApps && running.Contains("steam.exe") &&
                 Registry.GetValue(@"HKEY_CURRENT_USER\Software\Valve\Steam", "RunningAppID", 0) is int app &&
                 app != 0 && !cfg.SteamIgnoreAppIds.Contains(app))
-                hit = "Steam game " + app;
+                hit = "Steam app " + app;
             return hit;
         }
 

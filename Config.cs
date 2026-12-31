@@ -22,8 +22,8 @@ namespace WattFlip
         [DataMember(Name = "eco_settings", Order = 2)] public Dictionary<string, int> EcoSettings;
         [DataMember(Name = "performance_apps", Order = 3)] public List<string> PerformanceApps;
         [DataMember(Name = "ignored_apps", Order = 4)] public List<string> IgnoredApps;
-        [DataMember(Name = "game_folders", Order = 5)] public List<string> GameFolders;
-        [DataMember(Name = "steam_games", Order = 6)] public bool SteamGames;
+        [DataMember(Name = "app_folders", Order = 5)] public List<string> AppFolders;
+        [DataMember(Name = "steam_apps", Order = 6)] public bool SteamApps;
         [DataMember(Name = "steam_ignore_app_ids", Order = 7)] public List<int> SteamIgnoreAppIds;
         [DataMember(Name = "auto_return_seconds", Order = 8)] public int AutoReturnSeconds;
         [DataMember(Name = "check_seconds", Order = 9)] public int CheckSeconds;
@@ -41,9 +41,9 @@ namespace WattFlip
             EcoSettings = new Dictionary<string, int> { ["CPMINCORES"] = 10 };
             PerformanceApps = new List<string>();
             IgnoredApps = new List<string> { "LeagueClientUx.exe" };
-            GameFolders = DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Fixed)
+            AppFolders = DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Fixed)
                 .Select(d => Path.Combine(d.Name, "Games")).Where(Directory.Exists).ToList();
-            SteamGames = true;
+            SteamApps = true;
             SteamIgnoreAppIds = new List<int> { 431960 }; // Wallpaper Engine
             AutoReturnSeconds = 30;
             CheckSeconds = 3;
@@ -63,7 +63,7 @@ namespace WattFlip
             using (var s = new MemoryStream(Encoding.UTF8.GetBytes(File.ReadAllText(FilePath))))
                 c = (Config)Serializer().ReadObject(s);
             if (c.Hotkey == null || c.EcoSettings == null || c.PerformanceApps == null || c.IgnoredApps == null ||
-                c.GameFolders == null || c.SteamIgnoreAppIds == null)
+                c.AppFolders == null || c.SteamIgnoreAppIds == null)
                 throw new FormatException("a setting is null");
             if (!Guid.TryParse(c.PerformancePlan, out _))
                 throw new FormatException("performance_plan is not a power plan GUID");

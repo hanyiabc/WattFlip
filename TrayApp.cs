@@ -14,7 +14,7 @@ namespace WattFlip
 {
     enum Mode { Auto, Eco, Performance, Other }
 
-    /// <summary>The tray icon and the switching logic. Everything runs on the UI thread except the game search.</summary>
+    /// <summary>The tray icon and the switching logic. Everything runs on the UI thread except the app search.</summary>
     sealed class TrayApp : ApplicationContext
     {
         static readonly string StatePath = Path.Combine(Config.Folder, "mode.txt");
@@ -30,7 +30,7 @@ namespace WattFlip
         Mode mode;
         Guid? expected;
         string trigger;
-        Stopwatch sinceGame;
+        Stopwatch sinceApp;
 
         public TrayApp(WaitHandle quit)
         {
@@ -56,7 +56,7 @@ namespace WattFlip
             icon.ContextMenu = new ContextMenu(new[]
             {
                 status, new MenuItem("-"), auto, eco, performance, new MenuItem("-"), toggle,
-                new MenuItem("Auto-detect high-performance apps", (s, e) => DetectGames()),
+                new MenuItem("Auto-detect high-performance apps", (s, e) => DetectApps()),
                 new MenuItem("Edit high-performance apps and settings", (s, e) => Try(() => Process.Start("notepad.exe", $"\"{Config.FilePath}\""))),
                 new MenuItem("Quit (back to Performance)", (s, e) => Quit())
             });
@@ -74,7 +74,7 @@ namespace WattFlip
             timer.Start();
             ThreadPool.RegisterWaitForSingleObject(quit, (s, t) => ui.Post(_ => Quit(), null), null, -1, true);
             Log.Write("started, mode " + mode);
-            if (firstRun) DetectGames();
+            if (firstRun) DetectApps();
         }
 
         Mode Current
@@ -109,7 +109,7 @@ namespace WattFlip
             Log.Write($"mode {m} ({why})");
             if (m == Mode.Auto)
             {
-                sinceGame = null;
+                sinceApp = null;
                 AutoStep();
             }
             else Apply(m, why);
@@ -120,17 +120,17 @@ namespace WattFlip
 
         void AutoStep()
         {
-            string game = Games.FindRunning(cfg);
-            if (game != null)
+            string app = Games.FindRunning(cfg);
+            if (app != null)
             {
-                trigger = game;
-                sinceGame = Stopwatch.StartNew();
-                Apply(Mode.Performance, "auto: " + game);
+                trigger = app;
+                sinceApp = Stopwatch.StartNew();
+                Apply(Mode.Performance, "auto: " + app);
             }
-            else if (sinceGame == null || sinceGame.Elapsed.TotalSeconds >= cfg.AutoReturnSeconds)
+            else if (sinceApp == null || sinceApp.Elapsed.TotalSeconds >= cfg.AutoReturnSeconds)
             {
                 trigger = null;
-                sinceGame = null;
+                sinceApp = null;
                 Apply(Mode.Eco, "auto: no high-performance app running");
             }
         }
@@ -175,11 +175,11 @@ namespace WattFlip
             }
         }
 
-        async void DetectGames()
+        async void DetectApps()
         {
             try
             {
-                var folders = Config.Load().GameFolders;
+                var folders = Config.Load().AppFolders;
                 var found = await Task.Run(() => Games.FindInstalled(folders));
                 var fresh = Config.Load(); // read again so manual edits made meanwhile are kept
                 var added = found.Except(fresh.PerformanceApps.Concat(fresh.IgnoredApps), StringComparer.OrdinalIgnoreCase)

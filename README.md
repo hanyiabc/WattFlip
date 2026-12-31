@@ -16,7 +16,7 @@ The installer isn't code-signed, so Windows SmartScreen may warn you. Choose **M
 
 - **Left-click** the tray icon or press **Ctrl+Alt+P** to switch. Green leaf = Eco, red bolt = Performance.
 - **Right-click → Auto** uses Eco, switches to Performance when a high-performance app starts, and goes back about 30 seconds after it closes. This is the default. Switching by hand turns Auto off.
-- **Right-click → Auto-detect high-performance apps** adds newly installed games to the list; add other apps, such as video editors, in the settings. It uses the games Windows Game Bar has recognised and any Unity or Unreal games in your game folders. Running Steam games are detected without being listed.
+- **Right-click → Auto-detect high-performance apps** adds newly installed games to the list; add other apps, such as video editors, in the settings. It uses the games Windows Game Bar has recognised and any Unity or Unreal games in your `app_folders`. Running Steam games are detected without being listed.
 
 ## Settings
 
@@ -25,10 +25,12 @@ The installer isn't code-signed, so Windows SmartScreen may warn you. Choose **M
 | Setting | Meaning |
 | --- | --- |
 | `eco_clock_offset_mhz` | Eco clock cap, relative to your CPU's base clock. `0` = base clock, `300` = 300 MHz above it. |
-| `eco_settings` | Extra processor settings for the Eco plan, by `powercfg` alias. `CPMINCORES` is the minimum percentage of cores kept awake; Windows chooses which cores to park. A `PROCFREQMAX` here (as in v1.0.0) overrides the offset. |
+| `eco_settings` | Extra processor settings for the Eco plan, by `powercfg` alias. `CPMINCORES` is the minimum percentage of cores kept awake; Windows chooses which cores to park. |
 | `performance_apps` | High-performance apps: programs that trigger Performance |
 | `ignored_apps` | Programs that auto-detect should never add |
-| `game_folders` | Folders that auto-detect searches |
+| `app_folders` | Folders that auto-detect searches |
+| `steam_apps` | Whether a running Steam app triggers Performance (`true` or `false`) |
+| `steam_ignore_app_ids` | Steam app IDs that should not trigger it, such as Wallpaper Engine |
 | `performance_plan` | Power plan used for Performance: the one that was active at first start |
 
 WattFlip reads the base clock from Windows each time it starts, so nothing needs changing after a CPU upgrade. By default Eco doesn't boost at all; raise the offset if it feels slow. Going below the base clock may have no effect.
